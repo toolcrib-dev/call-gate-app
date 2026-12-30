@@ -1,60 +1,43 @@
 package com.callgate.app;
 
 import android.Manifest;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.role.RoleManager;
 import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.provider.Settings;
-import android.telephony.PhoneNumberUtils;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.text.format.DateUtils;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
-public class MainActivity extends Activity {
+public class MainActivity extends Page {
     private static final int REQ_CONTACTS = 1, REQ_ROLE = 2;
     private Store store;
     private RoleManager roles;
-    private LinearLayout page;
-    private ScrollView scroll;
-    private boolean dark;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         store = new Store(this);
         roles = getSystemService(RoleManager.class);
-        dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
-        page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(20), dp(8), dp(20), dp(40));
-        scroll = new ScrollView(this);
-        scroll.addView(page);
-        setContentView(scroll);
     }
 
     @Override
@@ -65,14 +48,23 @@ public class MainActivity extends Activity {
 
     private boolean isScreener() { return roles != null && roles.isRoleHeld(RoleManager.ROLE_CALL_SCREENING); }
 
-    private void draw() {
-        final int y = scroll.getScrollY();
-        page.removeAllViews();
+    @Override
+    void fill() {
         drawStatus();
+        drawStats();
         drawAreaCodes();
         drawChecker();
         drawBlocked();
-        scroll.post(new Runnable() { public void run() { scroll.scrollTo(0, y); } });
+    }
+
+    private void drawStats() {
+        heading("Stats");
+        Stats s = stats(store);
+        page.addView(text("Blocked: " + s.current(Stats.Period.DAY) + " today, " + s.current(Stats.Period.WEEK)
+                + " this week, " + s.current(Stats.Period.MONTH) + " this month", 15));
+        page.addView(button("See all stats", new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, StatsActivity.class)); }
+        }));
     }
 
     private void drawStatus() {
@@ -178,7 +170,7 @@ public class MainActivity extends Activity {
     }
 
     private void drawBlocked() {
-        List<Store.Entry> log = store.blocked();
+        List<Store.Entry> log = store.blocked(this);
         heading("Blocked calls");
         if (log.isEmpty()) { page.addView(text("None yet.", 15)); return; }
         page.addView(text("Tap a call to allow it or call back.", 15));
@@ -193,6 +185,7 @@ public class MainActivity extends Activity {
             });
             page.addView(t);
         }
+        page.addView(text("Clearing this list doesn't change your stats.", 14));
         page.addView(button("Clear this list", new View.OnClickListener() {
             public void onClick(View v) { store.clearBlocked(); draw(); }
         }));
@@ -246,53 +239,4 @@ public class MainActivity extends Activity {
         try { startActivity(i); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, "No app can do that.", Toast.LENGTH_SHORT).show(); }
     }
-
-    /** Lets a switch finish its own event before the page is rebuilt. */
-    private void redraw() { page.post(new Runnable() { public void run() { draw(); } }); }
-
-    private static String pretty(String n) {
-        if (n.isEmpty()) return "Hidden number";
-        String ten = Rules.tenDigits(n);
-        String f = PhoneNumberUtils.formatNumber(ten != null ? ten : n, Locale.US.getCountry());
-        return f == null ? n : f;
-    }
-
-    private void heading(String s) {
-        TextView t = text(s, 18);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setPadding(0, dp(28), 0, dp(4));
-        t.setAccessibilityHeading(true);
-        page.addView(t);
-    }
-
-    private TextView text(String s, int sp) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(sp);
-        t.setTextColor(dark ? 0xFFF1F1F1 : 0xFF1C1C1C);
-        return t;
-    }
-
-    private LinearLayout row() {
-        LinearLayout r = new LinearLayout(this);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        return r;
-    }
-
-    private Button button(String s, View.OnClickListener l) {
-        Button b = new Button(this);
-        b.setText(s);
-        b.setAllCaps(false);
-        b.setOnClickListener(l);
-        return b;
-    }
-
-    private Button flat(String s) {
-        Button b = new Button(this, null, android.R.attr.borderlessButtonStyle);
-        b.setText(s);
-        b.setAllCaps(false);
-        return b;
-    }
-
-    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.callgate.app" android:versionCode="1" android:versionName="1.0">
+    package="com.callgate.app" android:versionCode="2" android:versionName="1.1">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
     <!-- The only permission. There is no internet permission, so nothing can leave the phone. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
@@ -17,6 +17,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".StatsActivity" android:exported="false" android:label="Stats"
+            android:parentActivityName=".MainActivity" />
         <service android:name=".ScreeningService" android:exported="true"
             android:permission="android.permission.BIND_SCREENING_SERVICE">
             <intent-filter>

@@ -2,6 +2,8 @@
 
 An Android call screening app. Your contacts ring, the area codes you turn on ring, and every other call is blocked, including hidden numbers. It needs Android 10 or later and has no internet permission.
 
+The stats screen shows blocked calls by day, week, month and area code, plus a few fun facts. Everything stays on the phone. For calls that ring, only the time and the reason are kept, not the number (for an allowed area code, the area code too).
+
 If the app can't read contacts, or something goes wrong during a call, the phone rings.
 
 ## Build
@@ -27,7 +29,10 @@ This runs the rule tests and writes `CallGate.apk`. The signing key is kept outs
 - `src/com/callgate/app/Rules.java`: decides which calls ring
 - `src/com/callgate/app/ScreeningService.java`: receives each call from Android
 - `src/com/callgate/app/Contacts.java`: looks up contacts, with or without +1
-- `src/com/callgate/app/MainActivity.java`: the screen
-- `src/com/callgate/app/Store.java`: settings and the blocked-call list
-- `test/RulesTest.java`: rule tests, run by `build.sh`
+- `src/com/callgate/app/MainActivity.java`: the main screen
+- `src/com/callgate/app/StatsActivity.java`: the stats screen, with `BarsView.java` for its chart
+- `src/com/callgate/app/Stats.java`: works out the stats
+- `src/com/callgate/app/Places.java`: area code to state or country, based on data from Google's [libphonenumber](https://github.com/google/libphonenumber) (Apache License 2.0)
+- `src/com/callgate/app/Store.java`: settings and call history
+- `test/`: rule and stats tests, run by `build.sh`
 - `test/emulator-call.sh`: places a fake call on an Android emulator
