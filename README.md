@@ -20,7 +20,7 @@ This runs the rule tests and writes `CallGate.apk`. The signing key is kept outs
 
 ## Install
 
-1. On the phone, download `CallGate.apk` from the [latest release](https://github.com/toolcrib-dev/call-gate-app/releases/latest), open it and allow the install. On a Samsung, you may need to turn off Settings > Security and privacy > Auto Blocker first.
+1. On the phone, download `CallGate.apk` from [this link](https://github.com/toolcrib-dev/call-gate-app/raw/main/download/CallGate.apk), open it and allow the install. On a Samsung, you may need to turn off Settings > Security and privacy > Auto Blocker first.
 2. Turn off any other call blocker.
 3. Open Call Gate and tap the two setup buttons.
 
